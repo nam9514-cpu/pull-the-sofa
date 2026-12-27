@@ -119,7 +119,7 @@ def main():
     page("about/", f"계산 방법과 자료: {NAME}", "소파 거리를 어떻게 계산했고, AI 답과 영화 화면 비율을 어디서 가져왔는지.", f"""<section class="text"><h1>계산 방법과 자료</h1>
 <h2>왜 당기나</h2><p>TV는 가로 16, 세로 9입니다. 2.39:1로 찍은 영화를 틀면 폭은 꽉 차지만 높이는 74%만 씁니다.</p>
 <p>거리를 74%로 줄이면 그림이 다시 평소 높이로 보입니다. 그래서 <strong>평소 거리 × (16÷9) ÷ 영화 비율</strong>이 앉을 자리입니다. 3m에서 보던 집이면 223cm, 77cm 앞입니다. TV 크기는 이 거리를 바꾸지 않습니다. 양옆이 검은 영화는 높이가 꽉 차므로 당기지 않습니다.</p></section>
-<section class="text"><h2>AI 답에서 센 것</h2><p>GenRank.com이 AI 서비스들에게 물은 영화 질문 {S['questions']}개, 답 {S['answers']}개를 봤습니다. "화면비", "2.39:1", "인치", "시청 거리", "소파" 같은 말을 찾았고 나온 답은 {S['talk'].get('화면비', 0) + S['talk'].get('TV 크기·거리', 0)}개입니다. "큰 화면"은 {S['talk'].get('큰 화면', 0)}개 답에 있었는데 모두 극장에서 보라는 말이었습니다.</p>
+<section class="text"><h2>AI 답에서 센 것</h2><p>GenRank.com이 AI 서비스들에게 물은 영화 질문 {S['questions']}개, 답 {S['answers']}개를 봤습니다. "화면비", "2.39:1", "인치", "시청 거리", "소파" 같은 말을 찾았고 나온 답은 {S['talk'].get('화면비', 0) + S['talk'].get('TV 크기·거리', 0)}개입니다. "큰 화면"은 {S['talk'].get('큰 화면', 0)}개 답에 있었는데 모두 극장 개봉작 이야기였습니다.</p>
 <table><thead><tr><th>집 TV에서 보이는 모양</th><th>영화</th></tr></thead><tbody><tr><th scope=row>위아래 띠가 두껍다</th><td>{S['wide']}편</td></tr><tr><th scope=row>위아래 띠가 가늘다</th><td>{S['flat']}편</td></tr><tr><th scope=row>꽉 찬다</th><td>{S['exact']}편</td></tr><tr><th scope=row>양옆이 검다</th><td>{S['tall']}편</td></tr></tbody></table>
 <p class="note">질문마다 측정한 주가 다릅니다({S['weeks'][0]}~{S['weeks'][-1]}).</p></section>
 <section class="text"><h2>뺀 영화</h2><p>화면 비율 출처를 찾지 못한 영화, 장면마다 비율이 바뀌는 영화, 같은 제목이 여럿이라 어느 영화인지 확실하지 않은 것, 2026년 이후 영화는 뺐습니다. 목록에 없는 영화는 TV에 보이는 검은 띠 모양을 고르면 계산됩니다.</p></section>
