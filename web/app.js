@@ -21,6 +21,8 @@
     const track = $('.track').clientWidth, sofa = 92, x = cm => 40 + (track - sofa - 46) * cm / MAX;
     $('.seat.live').style.left = x(pos) + 'px'; $('.ghost').style.left = x(base) + 'px';
     $('.dist').style.width = x(pos) + 14 - 27 + 'px'; $('.dist span').textContent = pos + 'cm';
+    // 손잡이 자리와 소파 그림의 가운데가 겹치게 눈금을 맞춘다
+    const per = MAX / (track - sofa - 46); range.min = Math.round(-78 * per); range.max = Math.round((track - 94) * per);
     range.value = pos; range.setAttribute('aria-valuetext', `TV에서 ${pos}cm`);
     room.classList.toggle('moved', base - pos > 8);
     const need = base - goal(), left = pos - goal(), pct = Math.round((1 - f) * 100), done = Math.abs(left) <= 3;
@@ -45,8 +47,7 @@
     const from = pos, t0 = performance.now(), ms = 1400;
     (function go(t) { const k = Math.min(1, Math.max(0, (t - t0) / ms)), e = k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2; pos = Math.round(from + (to - from) * e); draw(); if (k < 1) raf = requestAnimationFrame(go) })(t0);
   }
-  range.min = MIN; range.max = MAX;
-  range.addEventListener('input', () => { cancelAnimationFrame(raf); pos = Math.min(base, Number(range.value)); draw() });
+  range.addEventListener('input', () => { cancelAnimationFrame(raf); pos = Math.max(MIN, Math.min(base, Number(range.value))); if (Math.abs(pos - goal()) <= 3) pos = goal(); draw() });
   $('#auto').onclick = () => slide(goal());
   tvSel.onchange = () => { inch = Number(tvSel.value); store.set('tv', inch); draw() };
   mSel.onchange = () => { base = Number(mSel.value); store.set('m', base); reset() };
