@@ -49,6 +49,12 @@ body{background:var(--wall);transition:background-color .9s}
 body:has(.match){background:#1a2b2a}
 .match .floor{filter:brightness(.72)}
 
+[data-look]{--s1:#e9a65b;--s2:#f7dfa4;--s3:#a4553c;--s4:#43302f}
+[data-look="1"]{--s1:#7fa9b8;--s2:#f3ead0;--s3:#3f6d86;--s4:#22364a}
+[data-look="2"]{--s1:#d98a86;--s2:#fbe0c4;--s3:#8a4560;--s4:#3a2440}
+[data-look="3"]{--s1:#3b4a78;--s2:#f2e6b8;--s3:#2b3157;--s4:#171b33}
+[data-look="4"]{--s1:#c9c58a;--s2:#fff3c4;--s3:#6d8a55;--s4:#2f4331}
+.from{margin:20px 0 0;font-size:15px;color:var(--soft)}
 /* 아래 글 */
 .text{max-width:1080px;margin:auto;padding:44px 20px 0}
 .text>*{max-width:42rem}
@@ -60,6 +66,8 @@ body:has(.match){background:#1a2b2a}
 .films b{font-weight:600;flex:1;line-height:1.35}
 .films small{font-size:14px;color:var(--soft);white-space:nowrap}
 .mini{flex:none;width:48px;height:27px;background:#000;display:grid;place-items:center}
+.films li{display:flex;align-items:center;gap:12px}.films li>a:first-child{flex:1;min-width:0}
+.films a.gr{flex:none;font-size:14px;color:var(--soft);text-decoration:underline;padding:14px 0}
 .mini i{display:block;background:#e9a65b;width:var(--a);height:var(--b)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);font-weight:400}
@@ -83,3 +91,32 @@ dialog::backdrop{background:rgba(10,20,19,.7)}
 .shape p{margin:8px 0}
 @media(max-width:600px){dialog{height:100dvh;border-radius:0;max-width:100%}.wall{height:64vw}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.lanes{list-style:none;margin:0 0 16px;padding:0;max-width:none!important}
+.lanes li{padding:14px 0 12px;border-bottom:1px solid var(--line)}
+.lanes li>a{display:grid;grid-template-columns:1fr auto;gap:4px 16px;text-decoration:none;align-items:baseline}
+.lanes b{font-weight:600;line-height:1.4;word-break:keep-all}
+.lanes a:hover b{text-decoration:underline}
+.lanes .cm{grid-row:1;grid-column:2;font:26px/1 "Bagel Fat One",sans-serif}
+.lanes .lane{grid-column:1/-1}
+.lanes small{color:var(--soft);font-size:14px}
+.lane{position:relative;display:block;height:30px;margin:4px 0;border-bottom:6px solid var(--floor);max-width:42rem;--span:calc(100% - 44px)}
+.lane:before{content:"";position:absolute;left:0;bottom:0;width:4px;height:24px;background:#0c1413}
+.lane i{position:absolute;bottom:0;width:40px;height:20px;border-radius:7px 7px 3px 3px;left:calc(var(--span)*var(--x))}
+.lane .was{--x:1;border:1.5px dashed var(--soft);border-bottom:0}
+.lane .now{--x:var(--f);background:var(--sofa)}
+.lane .now:after{content:"";position:absolute;right:0;bottom:0;width:11px;height:27px;border-radius:6px 6px 0 0;background:var(--sofa-dark)}
+.big{font:clamp(28px,7.5vw,44px)/1.25 "Bagel Fat One",sans-serif}
+.tape dl{margin:0;display:grid;gap:10px}
+.tape dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 16px;background:var(--floor);border-left:14px solid var(--sofa)}
+.tape .thin{border-left-color:var(--text)}
+.tape dd{margin:0}.tape dd b{font:26px/1 "Bagel Fat One",sans-serif}
+.watch{list-style:none;margin:0;padding:0}
+.watch li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:8px 0;border-bottom:1px solid var(--line)}
+.watch label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.watch input{width:22px;height:22px;accent-color:var(--sofa)}
+.watch b{flex:1 1 9em;font-weight:600}.watch .seen b{text-decoration:line-through;opacity:.65}
+.state button{border:0;background:none;text-decoration:underline;padding:6px 0;cursor:pointer}
+[hidden]{display:none!important}
+.when{margin:10px 0 0;max-width:34rem;color:var(--soft)}
+@media(max-width:600px){.set{font-size:17px;line-height:2.15;text-wrap:balance}.text{padding-top:52px}}

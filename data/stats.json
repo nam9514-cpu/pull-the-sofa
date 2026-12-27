@@ -1,17 +1,18 @@
 {
- "films": 201,
- "wide": 117,
- "flat": 58,
- "exact": 4,
- "tall": 22,
- "questions": 50,
- "answers": 297,
+ "films": 215,
+ "wide": 123,
+ "flat": 60,
+ "exact": 5,
+ "tall": 27,
+ "questions": 61,
+ "answers": 335,
  "talk": {
   "하나라도": 7,
   "큰 화면": 7
  },
  "weeks": [
   "2026-09-27",
+  "2026-10-25",
   "2026-12-27"
  ]
 }

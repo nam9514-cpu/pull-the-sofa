@@ -12,7 +12,21 @@ python3 build.py
 python3 -m http.server 8766 --directory site
 ```
 
-자료를 새로 받기: `GENRANK_API_KEY` 를 환경 변수에 넣고 `python3 collect.py && python3 match.py && python3 films.py && python3 build.py`
+### 매주 자료 새로 받기
+
+순위는 일요일마다 새 주로 바뀝니다. `GENRANK_API_KEY` 를 환경 변수에 넣고 한 주에 한 번 돌립니다.
+
+```bash
+python3 collect.py && python3 match.py && python3 films.py && python3 build.py
+```
+
+`collect.py` 는 이번 주에 이미 받은 질문은 다시 부르지 않고, 측정 주가 바뀐 질문은 앞 주 답을 `cache/old/` 에 남깁니다. 제목이 겹치는 영화는 눈으로 보고 `films.py` 의 `DROP` 에 적습니다.
+
+공유 그림(`web/og/`)은 `node og.js <playwright-core 경로> <브라우저 경로>` 로 다시 그린 뒤 `build.py` 를 한 번 더 돌립니다.
+
+## 화면이 자료를 못 받을 때
+
+영화 목록(`films.json`)이 늦거나 실패하면 고르기 창에 안내와 「다시 불러오기」가 나옵니다. 검은 띠 모양으로 고르는 계산은 목록 없이도 됩니다.
 
 ## 쓰는 자료
 
