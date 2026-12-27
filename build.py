@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""data/ → site/ 정적 페이지. 사용: SITE_URL=https://... python3 build.py"""
+"""data/ → site/ 정적 페이지. 사용: python3 build.py"""
 import html, json, math, os, pathlib, shutil
 
 HERE = pathlib.Path(__file__).parent
 OUT = HERE / "site"
-URL = os.environ.get("SITE_URL", "").rstrip("/")
+URL = os.environ.get("SITE_URL", "https://pull-the-sofa.pages.dev").rstrip("/")
 D = json.loads((HERE / "data/films.json").read_text())
 S = json.loads((HERE / "data/stats.json").read_text())
 FILMS, QS = D["films"], D["questions"]

@@ -2,3 +2,4 @@ cache/
 site/
 __pycache__/
 data/films_raw.json
+심사평-*.md
