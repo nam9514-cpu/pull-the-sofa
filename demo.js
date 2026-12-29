@@ -30,12 +30,14 @@ iframe{position:absolute;left:790px;top:20px;border:0;width:400px;height:680px;b
   await page.mouse.up(); await dot(x, y, 0);
   console.log("끌기:", await text(".pull"), "| 손끝과 소파 차이", Math.round((await mid(".seat.live"))[0] - x), "px");
   await cap("그림이 점선에 닿으면\n불이 꺼집니다.\n평소 보던 높이로\n보이는 자리입니다"); await wait(4800);
-  await cap("보낼 문장으로\n적어 둡니다"); await tap("#keep"); await wait(700); console.log("복사:", await text("#keep")); await wait(2300); await scroll(); await wait(700);
+  await cap("같이 볼 사람에게\n보낼 좌석표가\n그림으로 나옵니다"); await tap("#send"); await f().locator(".ticket img").waitFor(); await wait(3800); await tap(".ticket .close"); await scroll(); await wait(700);
   await cap("오늘 볼 영화로\n바꿔 봅니다"); await tap("#film"); await wait(900);
   await f().locator("#q").pressSequentially("사무라이", { delay: 190 }); await wait(900); await tap(".pick li button"); await wait(600);
   console.log("바꾼 영화:", await text(".pull")); await cap("양옆이 검은 영화는\n당기지 않아도 됩니다"); await wait(4200);
-  await cap("AI의 영화 답\n297개에\n화면 비율도, 앉을 자리도\n없었습니다"); await scroll("main > .text:nth-of-type(3)"); await wait(5000);
-  await cap("AI가 말한 영화\n201편을 고를 수 있습니다"); await scroll(".films"); await wait(3600);
+  const N = await f().evaluate(() => ({ all: document.querySelectorAll(".wallful .mini").length, full: document.querySelectorAll(".wallful .full").length }));
+  await cap(`AI가 말한 영화\n${N.all}편 중 TV를\n꽉 채우는 영화는\n${N.full}편뿐입니다`); await scroll(".wallful"); await wait(5000);
+  await cap("AI에게 무엇을\n물었느냐에 따라\n소파 자리가\n달라집니다"); await scroll(".lanes"); await wait(4600);
+  await cap(`영화 ${N.all}편을\n고를 수 있습니다`); await scroll(".films"); await wait(3600);
   await tap('.films a[href*="/film/"]'); await wait(1500); await cap("어느 AI가 무슨 질문에\n말한 영화인지,\n원문까지 이어집니다"); await scroll(".said:not(.mine .said)"); await wait(4800);
   await cap("검은 띠만큼,\n소파를 당기세요"); await tap(".top a"); await wait(3800);
   on = false; await shoot; const end = Date.now(); await browser.close();

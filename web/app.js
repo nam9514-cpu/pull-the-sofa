@@ -11,6 +11,7 @@
   let inch = num(url.get('tv') ?? store.get('tv'), 24, 120, 65), base = num(url.get('m') ?? store.get('m'), 100, 400, 300), pos = base;
   const range = $('#seat'), tvSel = $('#tv'), mSel = $('#m');
   const frac = () => Math.min(1, TV / film.r), goal = () => Math.round(base * frac());
+  const like = (r = film.r) => Math.round(inch * Math.max(1, r / TV));
   const ensure = (sel, v, label) => { if (![...sel.options].some(o => Number(o.value) === v)) sel.add(new Option(label, v)); sel.value = v };
 
   function draw() {
@@ -35,7 +36,7 @@
     const real = Math.round(Math.hypot(pw, ph) / 2.54), side = Math.round((1 - film.r / TV) * 100);
     $('.why').textContent = film.r < TV - .02 ? `이 영화는 높이가 꽉 차고 양옆 ${side}%가 검습니다. ${inch}인치 TV에서 그림은 ${real}인치입니다.`
       : pct < 2 ? '이 영화는 TV를 꽉 채웁니다. 검은 띠가 없습니다.'
-      : done ? `TV에서 ${goal()}cm. A4 종이 긴 쪽으로 ${(need / 29.7).toFixed(1)}장만큼 당긴 자리입니다. 이제 평소 보던 높이로 보입니다.`
+      : done ? `TV에서 ${goal()}cm. 평소 자리에서 ${like()}인치 TV로 보는 것과 같은 크기입니다. 줄자가 없으면 A4 종이 긴 쪽으로 ${(need / 29.7).toFixed(1)}장만큼 당기세요.`
       : `위아래 합쳐 ${pct}%가 검은 띠입니다. ${inch}인치 TV인데 그림은 ${real}인치입니다. 그림이 점선에 닿을 때까지 당기세요.`;
     $('#auto').hidden = done; $('#keep').hidden = $('#send').hidden = !done;
     $('#film').textContent = film.t;
@@ -45,6 +46,8 @@
   function house() { // 평소 거리에 딸린 숫자들
     document.querySelectorAll('[data-frac]').forEach(x => x.textContent = base - Math.round(base * x.dataset.frac) + 'cm');
     document.querySelectorAll('.tape [data-r]').forEach(x => x.textContent = Math.round(base * TV / x.dataset.r) + 'cm');
+    document.querySelectorAll('.inch').forEach(x => x.textContent = inch);
+    document.querySelectorAll('.like').forEach(x => x.textContent = like(Number(x.dataset.r)));
     document.querySelectorAll('.base').forEach(x => x.textContent = base + 'cm');
   }
   function reset() { pos = base; draw() }
@@ -57,7 +60,7 @@
   }
   range.addEventListener('input', () => { cancelAnimationFrame(raf); pos = Math.max(MIN, Math.min(base, Number(range.value))); if (Math.abs(pos - goal()) <= 3) pos = goal(); draw() });
   $('#auto').onclick = () => slide(goal());
-  tvSel.onchange = () => { inch = Number(tvSel.value); store.set('tv', inch); draw() };
+  tvSel.onchange = () => { inch = Number(tvSel.value); store.set('tv', inch); house(); draw() };
   mSel.onchange = () => { base = Number(mSel.value); store.set('m', base); house(); reset(); tonight() };
   const el = (tag, props = {}, ...kids) => { const x = Object.assign(document.createElement(tag), props); x.append(...kids); return x };
   const line = () => base - goal() > 3 ? `「${film.t}」 볼 때는 소파를 ${base - goal()}cm 앞으로. TV에서 ${goal()}cm.` : `「${film.t}」 볼 때 소파는 그대로.`;
@@ -76,13 +79,50 @@
     })));
   }
   $('#keep').onclick = e => { store.set('list', [{ ...film, seen: false }, ...saved().filter(x => x.t !== film.t)].slice(0, 30)); list_(); say(e.currentTarget, '아래 목록에 적었습니다') };
-  $('#send').onclick = async e => {
-    const b = e.currentTarget, text = line(), link = location.origin + (film.s ? `/film/${film.s}/` : '/') + `?tv=${inch}&m=${base}`;
+  // 좌석표: 화면에서 바로 그리는 그림 한 장. 서버로 보내지 않는다
+  const card = document.querySelector('.ticket'), tstate = card.querySelector('.tstate'), img = card.querySelector('img');
+  const link = () => location.origin + (film.s ? `/film/${film.s}/` : '/') + `?tv=${inch}&m=${base}`;
+  let file = null, shot = '';
+  async function ticket() {
+    const c = el('canvas', { width: 1080, height: 1350 }), g = c.getContext('2d'), F = '"Bagel Fat One",sans-serif', K = '"IBM Plex Sans KR",sans-serif', need = base - goal(), css = getComputedStyle(room);
+    await Promise.all([document.fonts.load('90px "Bagel Fat One"', film.t), document.fonts.load('600 34px "IBM Plex Sans KR"', film.t + '좌석')]).catch(() => { });
+    const box = (x, y, w, h, color) => { g.fillStyle = color; g.fillRect(x, y, w, h) }, words = (t, x, y, font, color, align = 'left') => { g.font = font; g.fillStyle = color; g.textAlign = align; g.fillText(t, x, y) };
+    box(0, 0, 1080, 1350, '#1a2b2a'); box(60, 60, 960, 1230, '#f2efe2');
+    // TV 와 영화 그림
+    const tw = 720, th = 405, tx = 180, ty = 130, pw = film.r >= TV ? tw : tw * film.r / TV, ph = pw / film.r, px = tx + (tw - pw) / 2, py = ty + (th - ph) / 2;
+    box(tx - 8, ty - 8, tw + 16, th + 16, '#16211f'); box(tx, ty, tw, th, '#000');
+    g.save(); g.beginPath(); g.rect(px, py, pw, ph); g.clip(); const col = n => css.getPropertyValue('--s' + n);
+    box(px, py, pw, ph, col(1)); g.fillStyle = col(2); g.beginPath(); g.arc(tx + 490, ty + 185, 52, 0, 7); g.fill();
+    g.fillStyle = col(3); g.beginPath(); g.moveTo(tx, ty + 255); [[210, 190], [365, 250], [505, 170], [680, 255], [720, 240], [720, 405], [0, 405]].forEach(p => g.lineTo(tx + p[0], ty + p[1])); g.fill(); box(tx, ty + 300, tw, 105, col(4)); g.restore();
+    // 제목은 두 줄까지
+    let size = 84; g.font = size + 'px ' + F; while (g.measureText(film.t).width > 1640 && size > 40) g.font = (size -= 4) + 'px ' + F;
+    const rows = ['']; for (const ch of film.t) { if (g.measureText(rows.at(-1) + ch).width > 840 && rows.length < 2) rows.push(''); rows[rows.length - 1] += ch }
+    rows.forEach((t, i) => words(t.trim(), 540, (rows.length > 1 ? 640 : 680) + i * size * 1.12, size + 'px ' + F, '#1c2b29', 'center'));
+    g.strokeStyle = '#1c2b29'; g.lineWidth = 3; g.setLineDash([12, 12]); g.beginPath(); g.moveTo(100, 800); g.lineTo(980, 800); g.stroke(); g.setLineDash([]);
+    for (const x of [60, 1020]) { g.fillStyle = '#1a2b2a'; g.beginPath(); g.arc(x, 800, 28, 0, 7); g.fill() }
+    words('좌석', 120, 875, '600 34px ' + K, '#56655f'); words(`TV에서 ${goal()}cm`, 120, 985, '104px ' + F, '#1c2b29');
+    words(need > 3 ? `평소 자리에서 ${need}cm 앞으로` : '평소 자리 그대로', 120, 1055, '600 40px ' + K, '#1c2b29');
+    if (like() > inch) words(`${inch}인치 TV를 ${like()}인치처럼 봅니다`, 120, 1115, '600 40px ' + K, '#1c2b29');
+    box(120, 1165, 840, 14, '#9c6638'); const at = 130 + 720 * goal() / base; box(120, 1125 + 16, 10, 24, '#16211f'); box(at, 1141, 84, 24, '#dca43c'); box(at + 66, 1125, 18, 40, '#b9832a');
+    words('pull-the-sofa.pages.dev', 120, 1240, '600 30px ' + K, '#56655f'); words('영화 출처: GenRank.com', 960, 1240, '600 30px ' + K, '#56655f', 'right');
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('그림 없음')), 'image/png'));
+  }
+  $('#send').onclick = async () => {
+    file = null; img.hidden = true; tstate.textContent = '좌석표를 그리는 중입니다.'; card.querySelector('#save').hidden = true; card.showModal();
     try {
-      if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text, url: link });
-      else { await navigator.clipboard.writeText(text + ' ' + link); say(b, '문장을 복사했습니다') }
-    } catch (err) { if (err.name !== 'AbortError') say(b, '복사하지 못했습니다') }
+      const blob = await ticket(); URL.revokeObjectURL(shot); shot = URL.createObjectURL(blob);
+      file = new File([blob], `좌석표-${film.t}.png`, { type: 'image/png' }); img.src = shot; img.alt = line(); img.hidden = false;
+      Object.assign(card.querySelector('#save'), { href: shot, download: file.name, hidden: false }); tstate.textContent = '';
+    } catch { tstate.textContent = '그림을 만들지 못했습니다. 아래에서 문장으로 보낼 수 있습니다.' }
   };
+  const copy = async b => { try { await navigator.clipboard.writeText(line() + ' ' + link()); say(b, '문장을 복사했습니다') } catch { tstate.textContent = line() + ' ' + link() } };
+  card.querySelector('#copy').onclick = e => copy(e.currentTarget);
+  card.querySelector('#share').onclick = async e => {
+    const b = e.currentTarget, data = { text: line(), url: link() };
+    if (!navigator.share) return copy(b);
+    try { await navigator.share(file && navigator.canShare?.({ ...data, files: [file] }) ? { ...data, files: [file] } : data) } catch (err) { if (err.name !== 'AbortError') copy(b) }
+  };
+  card.querySelector('.close').onclick = () => card.close();
   // 날짜로 정해지는 오늘의 한 편
   function tonight() {
     const box = document.querySelector('.tonight'); if (!box || !FILMS) return;
@@ -96,7 +136,7 @@
     p.replaceChildren('“', el('a', { href: `${GR}q/${film.q}`, textContent: QUEST[film.q].t }), `”에 AI 서비스 ${film.c}곳이 말한 영화입니다(${QUEST[film.q].w} 주). `, el('a', { href: `${GR}e/${encodeURIComponent(film.g)}`, textContent: 'GenRank.com에서 이 영화 보기' }));
   }
   // 영화 고르기
-  const dlg = document.querySelector('dialog'), q = dlg.querySelector('input'), list = dlg.querySelector('ul'), norm = s => s.toLowerCase().replace(/[\s:·.,!?'’-]/g, '');
+  const dlg = document.querySelector('dialog.choose'), q = dlg.querySelector('input'), list = dlg.querySelector('ul'), norm = s => s.toLowerCase().replace(/[\s:·.,!?'’-]/g, '');
   const choose = (f) => { film = f; room.dataset.look = f.y ? f.y % 5 : 0; from(); dlg.close(); document.title = f.t + ' 볼 때 소파 자리'; reset(); $('#film').focus() };
   const mini = r => { const m = document.createElement('span'), i = document.createElement('i'); m.className = 'mini'; m.style.setProperty('--a', Math.min(1, r / TV) * 100 + '%'); m.style.setProperty('--b', Math.min(1, TV / r) * 100 + '%'); m.append(i); return m };
   const state = dlg.querySelector('.state');

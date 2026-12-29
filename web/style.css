@@ -120,3 +120,35 @@ dialog::backdrop{background:rgba(10,20,19,.7)}
 [hidden]{display:none!important}
 .when{margin:10px 0 0;max-width:34rem;color:var(--soft)}
 @media(max-width:600px){.set{font-size:17px;line-height:2.15;text-wrap:balance}.text{padding-top:52px}}
+
+
+/* 영화 한 편이 작은 TV 하나 */
+.wallful{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:6px;max-width:none!important;margin:18px 0 20px}
+.wallful .mini{width:100%;height:auto;aspect-ratio:16/9}
+.wallful .mini i{background:#8fa79c}
+.wallful .full{outline:3px solid var(--sofa);outline-offset:1px}.wallful .full i{background:var(--sofa)}
+
+/* 좌석표 */
+.ticket .pick{padding-bottom:18px;overflow:auto}
+.ticket img{display:block;width:auto;height:auto;max-width:100%;max-height:calc(min(720px,100dvh) - 190px);margin:0 auto}
+.tstate{margin:8px 0 0;overflow-wrap:anywhere}
+.ticket .do{justify-content:center;margin-top:8px}
+
+/* 휴대폰: 노치와 홈 막대, 손가락 크기, 눕힌 화면 */
+body{padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.pick{padding-bottom:max(0px,env(safe-area-inset-bottom))}
+@media(pointer:coarse){.set button,.set select,.head button,.films a,.said a{min-height:44px}.said a{display:inline-flex;align-items:center}.lanes small a,.from a,.text p a,footer a{display:inline-block;padding:9px 0;margin:-9px 0}.track input{height:148px;inset:0}}
+@media(max-width:600px){
+.say .main{width:100%}
+.say .do{gap:6px 24px}
+.wallful{gap:5px;grid-template-columns:repeat(auto-fill,minmax(26px,1fr))}
+.lanes .cm{font-size:22px}
+.films small{white-space:normal;text-align:right;max-width:8em;line-height:1.35}
+}
+@media(max-width:360px){.set{font-size:16px}.pick{padding-left:14px;padding-right:14px}}
+@media(max-height:480px) and (orientation:landscape){
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+.room .in{margin:0;max-width:none}.room>.in:first-child{grid-column:1}.room>.wall{grid-column:2;grid-row:1;width:100%;height:58vh;margin:0}
+.room>.floor{grid-column:1/-1;height:120px}.room>.say{grid-column:1/-1}
+.room h1{font-size:24px}.set{line-height:1.9;font-size:16px}.when{display:none}
+}
