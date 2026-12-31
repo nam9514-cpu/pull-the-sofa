@@ -124,11 +124,15 @@
   };
   card.querySelector('.close').onclick = () => card.close();
   // 날짜로 정해지는 오늘의 한 편
+  // 오늘의 한 편과 앞으로 엿새. 날짜로 정해지므로 누가 봐도 같은 날엔 같은 영화다
   function tonight() {
     const box = document.querySelector('.tonight'); if (!box || !FILMS) return;
-    const day = Math.floor((Date.now() + 324e5) / 864e5), pool = FILMS.filter(f => f.c >= 2 && f.r > 1.8), f = pool[day * 37 % pool.length], cm = base - Math.round(base * Math.min(1, TV / f.r));
+    const day = Math.floor((Date.now() + 324e5) / 864e5), pool = FILMS.filter(f => f.c >= 2 && f.r > 1.8);
+    const on = d => pool[d * 37 % pool.length], cm = f => base - Math.round(base * Math.min(1, TV / f.r)), f = on(day);
     const b = el('button', { type: 'button', className: 'plain', textContent: '이 영화로 맞추기' }); b.onclick = () => { choose(f); scrollTo({ top: 0, behavior: 'smooth' }) };
-    box.replaceChildren(el('h2', { textContent: `오늘의 한 편, ${f.t}` }), el('p', {}, '“', el('a', { href: `${GR}q/${f.q}`, textContent: QUEST[f.q].t }), `”에 AI 서비스 ${f.c}곳이 말했습니다. 소파는 ${cm}cm 앞으로. 내일은 다른 영화가 나옵니다.`), b);
+    const week = [1, 2, 3, 4, 5, 6].map(i => el('li', {}, el('b', { textContent: i === 1 ? '내일' : '일월화수목금토'[(day + i + 4) % 7] + '요일' }), el('a', { href: `${root}film/${on(day + i).s}/`, textContent: on(day + i).t }), el('span', { textContent: cm(on(day + i)) + 'cm 앞으로' })));
+    box.replaceChildren(el('h2', { textContent: `오늘의 한 편, ${f.t}` }), el('p', {}, '“', el('a', { href: `${GR}q/${f.q}`, textContent: QUEST[f.q].t }), `”에 AI 서비스 ${f.c}곳이 말했습니다. 소파는 ${cm(f)}cm 앞으로.`), b,
+      el('h3', { textContent: '앞으로 엿새, 우리 집 상영표' }), el('ul', { className: 'week' }, ...week));
     box.hidden = false;
   }
   function from() {
@@ -150,18 +154,16 @@
   q.oninput = fill;
   dlg.querySelector('.close').onclick = () => dlg.close();
   dlg.querySelectorAll('.shape button').forEach(b => { b.prepend(mini(Number(b.dataset.r))); b.onclick = () => choose({ t: q.value.trim() || '이 영화', r: Number(b.dataset.r), s: '' }) });
-  // 영화 목록 받기: 늦거나 실패하면 화면에서 알리고, 모양으로 고르는 길은 늘 열어 둔다
+  // 영화 목록 받기: 실패 처리는 films-load.js. 여기서는 안내와 「다시 불러오기」만 붙인다
+  const trouble = document.querySelector('.trouble');
   async function load() {
-    state.textContent = '영화 목록을 불러오는 중입니다.';
-    const slow = setTimeout(() => state.textContent = '목록이 늦어지고 있습니다. 아래에서 검은 띠 모양을 골라도 됩니다.', 2500), stop = new AbortController(), cut = setTimeout(() => stop.abort(), 12000);
-    try {
-      const r = await fetch(root + 'films.json', { signal: stop.signal }); if (!r.ok) throw new Error(r.status);
-      const d = await r.json(); if (!d.films?.length) throw new Error('빈 목록');
-      FILMS = d.films; QUEST = d.questions; tonight(); fill();
-    } catch (err) {
-      const again = el('button', { type: 'button', textContent: '다시 불러오기' }); again.onclick = load;
-      state.replaceChildren('영화 목록을 불러오지 못했습니다. 아래에서 검은 띠 모양을 고르거나 ', again);
-    } finally { clearTimeout(slow); clearTimeout(cut) }
+    trouble.hidden = true; state.hidden = false; state.textContent = '영화 목록을 불러오는 중입니다.';
+    const { data, error } = await loadFilms(root + 'films.json', text => state.textContent = text);
+    if (data) { FILMS = data.films; QUEST = data.questions; tonight(); fill() }
+    if (!error) return;
+    const again = () => { const b = el('button', { type: 'button', className: 'plain', textContent: '다시 불러오기' }); b.onclick = load; return b };
+    state.hidden = false; state.replaceChildren(error, again());
+    trouble.hidden = false; trouble.replaceChildren(error, again());
   }
   ensure(tvSel, inch, inch + '인치'); ensure(mSel, base, base + 'cm');
   house(); list_(); draw(); load(); addEventListener('resize', draw);

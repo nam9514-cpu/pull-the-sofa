@@ -93,6 +93,7 @@ def room(f, h1, when=""):
 <div class="in say" aria-live="polite"><p class="pull">소파를 {pull(f['ratio'], 300)}cm 앞으로</p><p class="why">{look(f['ratio'])}</p>
 <div class="do"><button type="button" class="main" id="auto">대신 당겨 주세요</button><button type="button" class="main" id="keep" hidden>볼 영화로 적어 두기</button><button type="button" class="plain" id="send" hidden>좌석표 만들어 보내기</button><a class="plain" id="where" href="https://www.justwatch.com/kr" rel="noopener">어디서 볼 수 있나 찾기</a></div>
 {source(f)}
+<p class="trouble" role="alert" hidden></p>
 <noscript><p>자바스크립트가 꺼져 있어 소파를 끌 수 없습니다. 영화마다 페이지에 TV 거리별 표가 있습니다.</p></noscript></div></section>"""
 
 
@@ -108,7 +109,7 @@ def page(path, title, desc, body, picker=False, og="og.png"):
     root = "../" * path.count("/") or "./"
     paths.append(path)
     head = f'<link rel="canonical" href="{URL}/{path}"><meta property="og:url" content="{URL}/{path}"><meta property="og:image" content="{URL}/{og}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if URL else ""
-    js = f'<script src="{root}app.js" data-root="{root}"></script>' if picker else ""
+    js = f'<script src="{root}films-load.js"></script><script src="{root}app.js" data-root="{root}"></script>' if picker else ""
     target = OUT / path / "index.html"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">

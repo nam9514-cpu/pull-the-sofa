@@ -28,8 +28,9 @@ python3 collect.py && python3 match.py && python3 films.py && python3 build.py
 
 | 상황 | 화면 | 코드 |
 |---|---|---|
-| 영화 목록이 2.5초 넘게 늦음 | "목록이 늦어지고 있습니다" 안내 | `web/app.js` 의 `load()` |
-| 목록을 못 받음, 12초 초과, 빈 목록 | 안내와 「다시 불러오기」 | `web/app.js` 의 `load()` |
+| 영화 목록이 2.5초 넘게 늦음 | "목록이 늦어지고 있습니다" 안내 | `web/films-load.js` 의 `FILMS_SLOW` |
+| 인터넷 끊김, 12초 초과, 서버 오류, 빈 목록 | 네 가지를 다른 문장으로 알리고 「다시 불러오기」 | `web/films-load.js` 의 `FILMS_ERROR` |
+| 전에 받은 목록이 있을 때 | 지난번 목록으로 계속 쓰게 함 | `web/films-load.js` 의 `loadFilms()` |
 | 찾는 영화가 없음 | "목록에 없는 영화입니다"와 검은 띠 모양 고르기 | `web/app.js` 의 `fill()`, `build.py` 의 `DIALOG` |
 | 좌석표 그림을 못 만듦 | 안내와 「문장만 복사」 | `web/app.js` 의 `$('#send').onclick` |
 | 복사가 막힘 | 보낼 문장을 화면에 그대로 보여 줌 | `web/app.js` 의 `copy` |
